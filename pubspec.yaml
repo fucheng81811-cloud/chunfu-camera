@@ -1,0 +1,45 @@
+name: field_watermark_camera
+description: 工程勘驗與巡檢專用浮水印相機 App，支援自動抓取時間日期與 GPS 地址、自訂工程欄位與備註，並支援上傳至自訂伺服器 / NAS（WebDAV & HTTP Multipart API）。
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+  flutter: '>=3.29.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Camera, Image & Gallery
+  camera: ^0.11.0+2
+  image: ^4.3.0
+  gal: ^2.3.0
+  path_provider: ^2.1.4
+  path: ^1.9.0
+
+  # Location & Reverse Geocoding
+  geolocator: ^13.0.1
+  geocoding: ^3.0.0
+
+  # Networking (WebDAV & HTTP Multipart Upload)
+  dio: ^5.7.0
+  connectivity_plus: ^6.1.0
+
+  # Persistence & Secure Credentials
+  shared_preferences: ^2.3.2
+  flutter_secure_storage: ^9.2.2
+
+  # Permissions & Formatting
+  permission_handler: ^11.3.1
+  intl: ^0.19.0
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
