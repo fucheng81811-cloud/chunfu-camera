@@ -92,9 +92,9 @@ class StorageService {
 
     // Best-effort save to system gallery so the engineer can also access it via Photos.
     try {
-      final hasAccess = await Gal.hasAccess(toAlbum: true);
-      if (!hasAccess) {
-        await Gal.requestAccess(toAlbum: true);
+      final hasPermission = await Gal.hasPermission(toAlbum: true);
+      if (!hasPermission) {
+        await Gal.requestPermission(toAlbum: true);
       }
       await Gal.putImage(file.path, album: '工程巡檢照片');
     } catch (_) {

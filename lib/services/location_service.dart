@@ -6,6 +6,8 @@ import 'package:geolocator/geolocator.dart';
 import '../models/location_info.dart';
 
 class LocationService {
+  final Geocoding _geocoding = Geocoding();
+
   /// Requests location permission if needed and resolves both GPS coordinates
   /// and a human-readable street address (reverse geocoding).
   Future<LocationInfo> fetchCurrentLocation() async {
@@ -56,7 +58,8 @@ class LocationService {
 
   Future<String> _reverseGeocode(double lat, double lng) async {
     try {
-      final placemarks = await placemarkFromCoordinates(lat, lng)
+      final placemarks = await _geocoding
+          .placemarkFromCoordinates(lat, lng)
           .timeout(const Duration(seconds: 6));
       if (placemarks.isNotEmpty) {
         final formatted = formatPlacemark(placemarks.first);
