@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.inspection.field_watermark_camera"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
