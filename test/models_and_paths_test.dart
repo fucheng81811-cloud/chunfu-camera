@@ -26,8 +26,11 @@ void main() {
         useManualLocation: true,
         manualLocation: '工區 A 棟地下二樓',
         showCoordinates: false,
+        showCompanyLogo: false,
         position: WatermarkPosition.bottomRight,
         backgroundOpacity: 0.85,
+        boardScale: 1.2,
+        fontScale: 1.15,
       );
 
       final restored = WatermarkConfig.fromJson(original.toJson());
@@ -40,8 +43,11 @@ void main() {
       expect(restored.useManualLocation, original.useManualLocation);
       expect(restored.manualLocation, original.manualLocation);
       expect(restored.showCoordinates, original.showCoordinates);
+      expect(restored.showCompanyLogo, original.showCompanyLogo);
       expect(restored.position, original.position);
       expect(restored.backgroundOpacity, original.backgroundOpacity);
+      expect(restored.boardScale, original.boardScale);
+      expect(restored.fontScale, original.fontScale);
     });
   });
 

@@ -30,6 +30,8 @@ class WatermarkConfig {
   final bool showCompanyLogo;
   final WatermarkPosition position;
   final double backgroundOpacity;
+  final double boardScale;
+  final double fontScale;
 
   const WatermarkConfig({
     this.projectName = '示範工程巡檢專案',
@@ -44,6 +46,8 @@ class WatermarkConfig {
     this.showCompanyLogo = true,
     this.position = WatermarkPosition.bottomLeft,
     this.backgroundOpacity = 0.78,
+    this.boardScale = 1.0,
+    this.fontScale = 1.0,
   });
 
   String formattedSerial(DateTime now) {
@@ -66,6 +70,8 @@ class WatermarkConfig {
     bool? showCompanyLogo,
     WatermarkPosition? position,
     double? backgroundOpacity,
+    double? boardScale,
+    double? fontScale,
   }) {
     return WatermarkConfig(
       projectName: projectName ?? this.projectName,
@@ -80,6 +86,8 @@ class WatermarkConfig {
       showCompanyLogo: showCompanyLogo ?? this.showCompanyLogo,
       position: position ?? this.position,
       backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
+      boardScale: boardScale ?? this.boardScale,
+      fontScale: fontScale ?? this.fontScale,
     );
   }
 
@@ -96,6 +104,8 @@ class WatermarkConfig {
         'showCompanyLogo': showCompanyLogo,
         'position': position.name,
         'backgroundOpacity': backgroundOpacity,
+        'boardScale': boardScale,
+        'fontScale': fontScale,
       };
 
   factory WatermarkConfig.fromJson(Map<String, dynamic> json) {
@@ -113,6 +123,10 @@ class WatermarkConfig {
       position: WatermarkPosition.fromName(json['position'] as String?),
       backgroundOpacity:
           ((json['backgroundOpacity'] as num?) ?? 0.78).toDouble().clamp(0.4, 0.95),
+      boardScale:
+          ((json['boardScale'] as num?) ?? 1.0).toDouble().clamp(0.7, 1.3),
+      fontScale:
+          ((json['fontScale'] as num?) ?? 1.0).toDouble().clamp(0.75, 1.4),
     );
   }
 }
@@ -129,6 +143,8 @@ class WatermarkSnapshot {
   final bool showCompanyLogo;
   final WatermarkPosition position;
   final double backgroundOpacity;
+  final double boardScale;
+  final double fontScale;
 
   const WatermarkSnapshot({
     required this.projectName,
@@ -141,6 +157,8 @@ class WatermarkSnapshot {
     this.showCompanyLogo = true,
     required this.position,
     required this.backgroundOpacity,
+    this.boardScale = 1.0,
+    this.fontScale = 1.0,
   });
 
   String get formattedDateTime {

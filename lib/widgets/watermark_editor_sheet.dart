@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/watermark_config.dart';
 import '../state/app_controller.dart';
 import '../theme/app_theme.dart';
+import 'watermark_overlay_card.dart';
 
 /// Bottom sheet for editing engineering watermark fields (project, inspection
 /// item, serial number, custom remarks, location override, and nameplate layout).
@@ -62,6 +63,8 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
   late bool _showCompanyLogo;
   late WatermarkPosition _position;
   late double _opacity;
+  late double _boardScale;
+  late double _fontScale;
 
   @override
   void initState() {
@@ -79,6 +82,8 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
     _showCompanyLogo = cfg.showCompanyLogo;
     _position = cfg.position;
     _opacity = cfg.backgroundOpacity;
+    _boardScale = cfg.boardScale;
+    _fontScale = cfg.fontScale;
   }
 
   @override
@@ -109,6 +114,8 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
       showCompanyLogo: _showCompanyLogo,
       position: _position,
       backgroundOpacity: _opacity,
+      boardScale: _boardScale,
+      fontScale: _fontScale,
     );
     await widget.controller.updateWatermarkConfig(updated);
     if (mounted) Navigator.of(context).pop();
@@ -375,7 +382,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      const _SectionTitle('公司 LOGO、銘牌位置與透明度'),
+                      const _SectionTitle('公司 LOGO、看板與字體大小'),
                       const SizedBox(height: 8),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -399,25 +406,167 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                         onChanged: (v) => setState(() => _showCompanyLogo = v),
                       ),
                       const SizedBox(height: 8),
-                      SegmentedButton<WatermarkPosition>(
-                        segments: WatermarkPosition.values
-                            .map(
-                              (p) => ButtonSegment<WatermarkPosition>(
-                                value: p,
-                                label: Text(p.label, style: const TextStyle(fontSize: 12)),
+                      // Live preview box showing boardScale, fontScale, logo & opacity
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF334155), Color(0xFF1E293B)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.borderDark),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '工程看板即時預覽',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary,
+                                fontWeight: FontWeight.w600,
                               ),
-                            )
-                            .toList(),
-                        selected: {_position},
-                        onSelectionChanged: (set) =>
-                            setState(() => _position = set.first),
+                            ),
+                            const SizedBox(height: 8),
+                            WatermarkOverlayCard(
+                              showEditHint: false,
+                              snapshot: WatermarkSnapshot(
+                                projectName: _projectCtrl.text.trim().isEmpty
+                                    ? '示範工程巡檢專案'
+                                    : _projectCtrl.text.trim(),
+                                inspectionItem: _itemCtrl.text.trim().isEmpty
+                                    ? '現場結構勘驗'
+                                    : _itemCtrl.text.trim(),
+                                serialNumber: WatermarkConfig(
+                                  serialPrefix: _prefixCtrl.text.trim().isEmpty
+                                      ? 'CHK'
+                                      : _prefixCtrl.text.trim().toUpperCase(),
+                                  serialCounter:
+                                      int.tryParse(_counterCtrl.text.trim()) ?? 1,
+                                ).formattedSerial(DateTime.now()),
+                                capturedAt: DateTime.now(),
+                                locationAddress: _useManualLocation &&
+                                        _manualLocCtrl.text.trim().isNotEmpty
+                                    ? _manualLocCtrl.text.trim()
+                                    : widget.controller.locationInfo.address,
+                                coordinatesText: _showCoordinates
+                                    ? widget.controller.locationInfo
+                                        .formattedCoordinates
+                                    : null,
+                                customNote: _noteCtrl.text.trim(),
+                                showCompanyLogo: _showCompanyLogo,
+                                position: _position,
+                                backgroundOpacity: _opacity,
+                                boardScale: _boardScale,
+                                fontScale: _fontScale,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 12),
+                      // Quick size presets
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          ('精簡 (85%)', 0.85, 0.85),
+                          ('標準 (100%)', 1.0, 1.0),
+                          ('大型 (120%)', 1.2, 1.2),
+                        ].map((preset) {
+                          final active =
+                              (_boardScale - preset.$2).abs() < 0.01 &&
+                                  (_fontScale - preset.$3).abs() < 0.01;
+                          return ChoiceChip(
+                            label: Text(preset.$1,
+                                style: const TextStyle(fontSize: 12)),
+                            selected: active,
+                            selectedColor: AppTheme.safetyAmber.withAlpha(55),
+                            side: BorderSide(
+                              color: active
+                                  ? AppTheme.safetyAmber
+                                  : AppTheme.borderDark,
+                            ),
+                            onSelected: (_) => setState(() {
+                              _boardScale = preset.$2;
+                              _fontScale = preset.$3;
+                            }),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Text(
-                            '背景不透明度',
-                            style: TextStyle(color: AppTheme.textSecondary),
+                          const SizedBox(
+                            width: 84,
+                            child: Text(
+                              '工程看板大小',
+                              style: TextStyle(color: AppTheme.textSecondary),
+                            ),
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: _boardScale,
+                              min: 0.70,
+                              max: 1.30,
+                              divisions: 12,
+                              activeColor: AppTheme.safetyAmber,
+                              label: '${(_boardScale * 100).round()}%',
+                              onChanged: (v) =>
+                                  setState(() => _boardScale = v),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 44,
+                            child: Text(
+                              '${(_boardScale * 100).round()}%',
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 84,
+                            child: Text(
+                              '看板字體大小',
+                              style: TextStyle(color: AppTheme.textSecondary),
+                            ),
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: _fontScale,
+                              min: 0.75,
+                              max: 1.40,
+                              divisions: 13,
+                              activeColor: AppTheme.safetyAmber,
+                              label: '${(_fontScale * 100).round()}%',
+                              onChanged: (v) => setState(() => _fontScale = v),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 44,
+                            child: Text(
+                              '${(_fontScale * 100).round()}%',
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 84,
+                            child: Text(
+                              '背景不透明度',
+                              style: TextStyle(color: AppTheme.textSecondary),
+                            ),
                           ),
                           Expanded(
                             child: Slider(
@@ -439,6 +588,20 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      SegmentedButton<WatermarkPosition>(
+                        segments: WatermarkPosition.values
+                            .map(
+                              (p) => ButtonSegment<WatermarkPosition>(
+                                value: p,
+                                label: Text(p.label, style: const TextStyle(fontSize: 12)),
+                              ),
+                            )
+                            .toList(),
+                        selected: {_position},
+                        onSelectionChanged: (set) =>
+                            setState(() => _position = set.first),
                       ),
                     ],
                   ),

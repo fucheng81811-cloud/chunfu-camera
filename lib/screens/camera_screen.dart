@@ -299,6 +299,8 @@ class _CameraScreenState extends State<CameraScreen>
           showCompanyLogo: cfg.showCompanyLogo,
           position: cfg.position,
           backgroundOpacity: cfg.backgroundOpacity,
+          boardScale: cfg.boardScale,
+          fontScale: cfg.fontScale,
         );
 
         return Scaffold(

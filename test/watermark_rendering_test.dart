@@ -111,5 +111,30 @@ void main() {
     expect(decoded, isNotNull);
     expect(decoded!.width, 1200);
     expect(decoded.height, 900);
+
+    // Also verify enlarged boardScale (1.30) and fontScale (1.40) render safely
+    final largeSnapshot = WatermarkSnapshot(
+      projectName: '大型看板與放大字體測試專案',
+      inspectionItem: '結構柱位鋼筋查驗',
+      serialNumber: 'CHK-20261216-003',
+      capturedAt: DateTime(2026, 12, 16, 9, 35, 0),
+      locationAddress: '台北市信義區市府路1號',
+      coordinatesText: '25.033964°N, 121.564468°E',
+      customNote: '測試最大倍率排版不超出邊界',
+      showCompanyLogo: true,
+      position: WatermarkPosition.bottomRight,
+      backgroundOpacity: 0.85,
+      boardScale: 1.3,
+      fontScale: 1.4,
+    );
+    final largeJpeg = await tester.runAsync(() {
+      return WatermarkRenderer.renderWatermarkedJpeg(
+        sourceImageBytes: sourceBytes,
+        snapshot: largeSnapshot,
+      );
+    });
+    expect(largeJpeg, isNotNull);
+    expect(largeJpeg![0], 0xFF);
+    expect(largeJpeg[1], 0xD8);
   });
 }

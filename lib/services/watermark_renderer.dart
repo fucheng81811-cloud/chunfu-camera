@@ -110,26 +110,29 @@ class WatermarkRenderer {
     ui.Image? logoImage,
   }) {
     final shortSide = math.min(canvasSize.width, canvasSize.height);
-    final unit = shortSide / 1000.0; // Proportional scaling unit
+    final unit = shortSide / 1000.0; // Base proportional scaling unit
+    final boardScale = snapshot.boardScale.clamp(0.7, 1.3);
+    final fontScale = snapshot.fontScale.clamp(0.75, 1.4);
+    final bUnit = unit * boardScale;
+    final fUnit = unit * fontScale;
 
     final margin = (28.0 * unit).clamp(16.0, 64.0);
-    final maxCardWidth = (canvasSize.width - margin * 2).clamp(
-      260.0,
-      canvasSize.width * 0.88,
-    );
-    final cardWidth = math.min(maxCardWidth, math.max(shortSide * 0.86, 520 * unit));
+    final availWidth = math.max(canvasSize.width - margin * 2, 240.0);
+    final desiredCardWidth =
+        math.max(shortSide * 0.86, 520.0 * unit) * boardScale;
+    final cardWidth = desiredCardWidth.clamp(240.0, availWidth);
 
-    final padH = (24.0 * unit).clamp(14.0, 42.0);
-    final padV = (20.0 * unit).clamp(12.0, 36.0);
-    final accentBarWidth = (10.0 * unit).clamp(5.0, 18.0);
-    final cornerRadius = (16.0 * unit).clamp(10.0, 28.0);
-    final contentWidth = cardWidth - padH * 2 - accentBarWidth;
+    final padH = (24.0 * bUnit).clamp(12.0, 52.0);
+    final padV = (20.0 * bUnit).clamp(10.0, 44.0);
+    final accentBarWidth = (10.0 * bUnit).clamp(5.0, 22.0);
+    final cornerRadius = (16.0 * bUnit).clamp(8.0, 32.0);
+    final contentWidth = math.max(cardWidth - padH * 2 - accentBarWidth, 160.0);
 
-    final titleFontSize = (30.0 * unit).clamp(18.0, 52.0);
-    final badgeFontSize = (21.0 * unit).clamp(13.0, 36.0);
-    final labelFontSize = (22.0 * unit).clamp(13.0, 38.0);
-    final valueFontSize = (23.0 * unit).clamp(14.0, 40.0);
-    final rowGap = (10.0 * unit).clamp(6.0, 18.0);
+    final titleFontSize = (30.0 * fUnit).clamp(15.0, 72.0);
+    final badgeFontSize = (21.0 * fUnit).clamp(11.0, 48.0);
+    final labelFontSize = (22.0 * fUnit).clamp(11.0, 50.0);
+    final valueFontSize = (23.0 * fUnit).clamp(12.0, 54.0);
+    final rowGap = (10.0 * bUnit).clamp(5.0, 22.0);
 
     // Prepare badge painter (Serial Number)
     final badgePainter = TextPainter(
@@ -146,17 +149,17 @@ class WatermarkRenderer {
       maxLines: 1,
     )..layout(maxWidth: contentWidth * 0.52);
 
-    final badgePadH = (12.0 * unit).clamp(8.0, 22.0);
-    final badgePadV = (5.0 * unit).clamp(3.0, 10.0);
+    final badgePadH = (12.0 * bUnit).clamp(6.0, 26.0);
+    final badgePadV = (5.0 * bUnit).clamp(3.0, 12.0);
     final badgeTotalW = badgePainter.width + badgePadH * 2;
     final badgeTotalH = badgePainter.height + badgePadV * 2;
 
     // Optional company logo box on the left of header
     final hasLogo = logoImage != null;
-    final logoPadH = (9.0 * unit).clamp(5.0, 16.0);
-    final logoPadV = (7.0 * unit).clamp(4.0, 12.0);
-    final logoGap = (14.0 * unit).clamp(8.0, 24.0);
-    final logoImgH = (56.0 * unit).clamp(30.0, 96.0);
+    final logoPadH = (9.0 * bUnit).clamp(4.0, 20.0);
+    final logoPadV = (7.0 * bUnit).clamp(3.0, 16.0);
+    final logoGap = (14.0 * bUnit).clamp(6.0, 28.0);
+    final logoImgH = (56.0 * bUnit).clamp(24.0, 120.0);
     final logoAspect =
         hasLogo ? logoImage.width / math.max(logoImage.height, 1) : 1.0;
     final logoImgW = logoImgH * logoAspect;
@@ -166,8 +169,8 @@ class WatermarkRenderer {
 
     // Prepare title painter (Project Name)
     final titleMaxWidth = math.max(
-      contentWidth - logoOccupiedW - badgeTotalW - (14.0 * unit),
-      contentWidth * 0.35,
+      contentWidth - logoOccupiedW - badgeTotalW - (14.0 * bUnit),
+      contentWidth * 0.30,
     );
     final titlePainter = TextPainter(
       text: TextSpan(
@@ -204,8 +207,10 @@ class WatermarkRenderer {
         ('備註說明', snapshot.customNote.trim()),
     ];
 
-    final labelColWidth = (labelFontSize * 4.7).clamp(72.0, 200.0);
-    final valueColWidth = math.max(contentWidth - labelColWidth - (12.0 * unit), 100.0);
+    final labelColWidth =
+        (labelFontSize * 4.7).clamp(64.0, contentWidth * 0.36);
+    final valueColWidth =
+        math.max(contentWidth - labelColWidth - (12.0 * bUnit), 90.0);
 
     final preparedRows = <(TextPainter, TextPainter, double)>[];
     double rowsTotalHeight = 0;
@@ -248,24 +253,24 @@ class WatermarkRenderer {
       rowsTotalHeight -= rowGap;
     }
 
-    final dividerSpace = (18.0 * unit).clamp(10.0, 32.0);
+    final dividerSpace = (18.0 * bUnit).clamp(10.0, 36.0);
     final cardHeight = padV + headerHeight + dividerSpace + rowsTotalHeight + padV;
 
-    // Position the card according to user preference
+    // Position the card according to user preference (clamped inside canvas)
     late final double left;
     late final double top;
     switch (snapshot.position) {
       case WatermarkPosition.bottomLeft:
         left = margin;
-        top = canvasSize.height - margin - cardHeight;
+        top = math.max(margin, canvasSize.height - margin - cardHeight);
       case WatermarkPosition.bottomRight:
-        left = canvasSize.width - margin - cardWidth;
-        top = canvasSize.height - margin - cardHeight;
+        left = math.max(margin, canvasSize.width - margin - cardWidth);
+        top = math.max(margin, canvasSize.height - margin - cardHeight);
       case WatermarkPosition.topLeft:
         left = margin;
         top = margin;
       case WatermarkPosition.topRight:
-        left = canvasSize.width - margin - cardWidth;
+        left = math.max(margin, canvasSize.width - margin - cardWidth);
         top = margin;
     }
 
@@ -398,7 +403,7 @@ class WatermarkRenderer {
       labelPainter.paint(canvas, Offset(contentLeft, cursorY));
       valuePainter.paint(
         canvas,
-        Offset(contentLeft + labelColWidth + (12.0 * unit), cursorY),
+        Offset(contentLeft + labelColWidth + (12.0 * bUnit), cursorY),
       );
       cursorY += rowH + rowGap;
     }

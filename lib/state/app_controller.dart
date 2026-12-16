@@ -134,6 +134,8 @@ class AppController extends ChangeNotifier {
       showCompanyLogo: _watermarkConfig.showCompanyLogo,
       position: _watermarkConfig.position,
       backgroundOpacity: _watermarkConfig.backgroundOpacity,
+      boardScale: _watermarkConfig.boardScale,
+      fontScale: _watermarkConfig.fontScale,
     );
 
     final watermarkedJpeg = await WatermarkRenderer.renderWatermarkedJpeg(
