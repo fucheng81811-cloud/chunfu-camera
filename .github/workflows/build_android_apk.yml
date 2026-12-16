@@ -6,6 +6,11 @@ on:
     branches:
       - main
       - master
+    paths-ignore:
+      - 'ios/**'
+      - '.github/workflows/build_ios_ipa.yml'
+      - 'codemagic.yaml'
+      - 'README.md'
 
 jobs:
   build-apk:

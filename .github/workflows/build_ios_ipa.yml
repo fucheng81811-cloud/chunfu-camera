@@ -2,20 +2,44 @@ name: Build iOS IPA (Unsigned)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: '選擇 macOS 編譯機型（若預設塞車可改選其他池）'
+        required: true
+        default: 'macos-15'
+        type: choice
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-26
+          - macos-26-intel
   push:
     branches:
       - main
       - master
+    paths-ignore:
+      - 'android/**'
+      - '.github/workflows/build_android_apk.yml'
+      - 'README.md'
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-ios:
-    name: Build Unsigned iOS IPA on macOS
-    runs-on: macos-latest
+    name: Build Unsigned iOS IPA (${{ inputs.runner || 'macos-15' }})
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Show macOS & Xcode environment
+        run: |
+          sw_vers
+          xcodebuild -version
 
       - name: Set up Flutter (stable)
         uses: subosito/flutter-action@v2

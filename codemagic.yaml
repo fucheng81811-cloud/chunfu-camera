@@ -1,0 +1,24 @@
+workflows:
+  ios-unsigned-ipa:
+    name: 春福浮水印相機 - iOS Unsigned IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Run tests
+        script: flutter test
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -9 ../field_watermark_camera_unsigned.ipa Payload
+          ls -lh ../field_watermark_camera_unsigned.ipa
+    artifacts:
+      - build/field_watermark_camera_unsigned.ipa
