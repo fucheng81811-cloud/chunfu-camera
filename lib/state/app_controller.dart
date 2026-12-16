@@ -131,6 +131,7 @@ class AppController extends ChangeNotifier {
       locationAddress: effectiveLocationText,
       coordinatesText: effectiveCoordinatesText,
       customNote: _watermarkConfig.customNote,
+      showCompanyLogo: _watermarkConfig.showCompanyLogo,
       position: _watermarkConfig.position,
       backgroundOpacity: _watermarkConfig.backgroundOpacity,
     );

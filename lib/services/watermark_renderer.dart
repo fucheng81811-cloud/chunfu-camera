@@ -1,9 +1,9 @@
 import 'dart:isolate';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 
 import '../models/watermark_config.dart';
@@ -16,6 +16,18 @@ class WatermarkRenderer {
   /// Caps longest edge to keep memory footprint low and NAS/4G uploads fast,
   /// while preserving crisp inspection detail.
   static const int maxLongestEdge = 2400;
+  static const String companyLogoAssetPath = 'assets/images/company_logo.png';
+
+  static Future<ui.Image?> _loadCompanyLogoImage() async {
+    try {
+      final data = await rootBundle.load(companyLogoAssetPath);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      return frame.image;
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Future<Uint8List> renderWatermarkedJpeg({
     required Uint8List sourceImageBytes,
@@ -25,6 +37,8 @@ class WatermarkRenderer {
     final codec = await ui.instantiateImageCodec(sourceImageBytes);
     final frame = await codec.getNextFrame();
     final sourceImage = frame.image;
+    final logoImage =
+        snapshot.showCompanyLogo ? await _loadCompanyLogoImage() : null;
 
     final srcW = sourceImage.width.toDouble();
     final srcH = sourceImage.height.toDouble();
@@ -54,6 +68,7 @@ class WatermarkRenderer {
       canvas: canvas,
       canvasSize: Size(outW.toDouble(), outH.toDouble()),
       snapshot: snapshot,
+      logoImage: logoImage,
     );
 
     final picture = recorder.endRecording();
@@ -63,6 +78,7 @@ class WatermarkRenderer {
     );
 
     sourceImage.dispose();
+    logoImage?.dispose();
     compositeImage.dispose();
     picture.dispose();
 
@@ -91,6 +107,7 @@ class WatermarkRenderer {
     required Canvas canvas,
     required Size canvasSize,
     required WatermarkSnapshot snapshot,
+    ui.Image? logoImage,
   }) {
     final shortSide = math.min(canvasSize.width, canvasSize.height);
     final unit = shortSide / 1000.0; // Proportional scaling unit
@@ -134,10 +151,23 @@ class WatermarkRenderer {
     final badgeTotalW = badgePainter.width + badgePadH * 2;
     final badgeTotalH = badgePainter.height + badgePadV * 2;
 
+    // Optional company logo box on the left of header
+    final hasLogo = logoImage != null;
+    final logoPadH = (9.0 * unit).clamp(5.0, 16.0);
+    final logoPadV = (7.0 * unit).clamp(4.0, 12.0);
+    final logoGap = (14.0 * unit).clamp(8.0, 24.0);
+    final logoImgH = (56.0 * unit).clamp(30.0, 96.0);
+    final logoAspect =
+        hasLogo ? logoImage.width / math.max(logoImage.height, 1) : 1.0;
+    final logoImgW = logoImgH * logoAspect;
+    final logoBoxW = hasLogo ? logoImgW + logoPadH * 2 : 0.0;
+    final logoBoxH = hasLogo ? logoImgH + logoPadV * 2 : 0.0;
+    final logoOccupiedW = hasLogo ? logoBoxW + logoGap : 0.0;
+
     // Prepare title painter (Project Name)
     final titleMaxWidth = math.max(
-      contentWidth - badgeTotalW - (14.0 * unit),
-      contentWidth * 0.45,
+      contentWidth - logoOccupiedW - badgeTotalW - (14.0 * unit),
+      contentWidth * 0.35,
     );
     final titlePainter = TextPainter(
       text: TextSpan(
@@ -156,7 +186,8 @@ class WatermarkRenderer {
       ellipsis: '…',
     )..layout(maxWidth: titleMaxWidth);
 
-    final headerHeight = math.max(titlePainter.height, badgeTotalH);
+    final headerHeight =
+        math.max(math.max(titlePainter.height, badgeTotalH), logoBoxH);
 
     // Build rows
     final rows = <(String, String)>[
@@ -281,10 +312,49 @@ class WatermarkRenderer {
     final contentLeft = left + accentBarWidth + padH;
     var cursorY = top + padV;
 
+    // Paint optional company logo badge on header left
+    if (hasLogo) {
+      final logoTop = cursorY + (headerHeight - logoBoxH) / 2;
+      final logoRRect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(contentLeft, logoTop, logoBoxW, logoBoxH),
+        Radius.circular(10.0 * unit),
+      );
+      canvas.drawRRect(
+        logoRRect,
+        Paint()..color = Colors.white.withAlpha(14),
+      );
+      canvas.drawRRect(
+        logoRRect,
+        Paint()
+          ..color = const Color(0xFFEACCA6).withAlpha(90)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (1.4 * unit).clamp(1.0, 2.5),
+      );
+      canvas.drawImageRect(
+        logoImage,
+        Rect.fromLTWH(
+          0,
+          0,
+          logoImage.width.toDouble(),
+          logoImage.height.toDouble(),
+        ),
+        Rect.fromLTWH(
+          contentLeft + logoPadH,
+          logoTop + logoPadV,
+          logoImgW,
+          logoImgH,
+        ),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+    }
+
     // Paint project title
     titlePainter.paint(
       canvas,
-      Offset(contentLeft, cursorY + (headerHeight - titlePainter.height) / 2),
+      Offset(
+        contentLeft + logoOccupiedW,
+        cursorY + (headerHeight - titlePainter.height) / 2,
+      ),
     );
 
     // Paint serial number pill badge on top right

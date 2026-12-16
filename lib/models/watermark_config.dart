@@ -27,6 +27,7 @@ class WatermarkConfig {
   final bool useManualLocation;
   final String manualLocation;
   final bool showCoordinates;
+  final bool showCompanyLogo;
   final WatermarkPosition position;
   final double backgroundOpacity;
 
@@ -40,6 +41,7 @@ class WatermarkConfig {
     this.useManualLocation = false,
     this.manualLocation = '',
     this.showCoordinates = true,
+    this.showCompanyLogo = true,
     this.position = WatermarkPosition.bottomLeft,
     this.backgroundOpacity = 0.78,
   });
@@ -61,6 +63,7 @@ class WatermarkConfig {
     bool? useManualLocation,
     String? manualLocation,
     bool? showCoordinates,
+    bool? showCompanyLogo,
     WatermarkPosition? position,
     double? backgroundOpacity,
   }) {
@@ -74,6 +77,7 @@ class WatermarkConfig {
       useManualLocation: useManualLocation ?? this.useManualLocation,
       manualLocation: manualLocation ?? this.manualLocation,
       showCoordinates: showCoordinates ?? this.showCoordinates,
+      showCompanyLogo: showCompanyLogo ?? this.showCompanyLogo,
       position: position ?? this.position,
       backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
     );
@@ -89,6 +93,7 @@ class WatermarkConfig {
         'useManualLocation': useManualLocation,
         'manualLocation': manualLocation,
         'showCoordinates': showCoordinates,
+        'showCompanyLogo': showCompanyLogo,
         'position': position.name,
         'backgroundOpacity': backgroundOpacity,
       };
@@ -104,6 +109,7 @@ class WatermarkConfig {
       useManualLocation: (json['useManualLocation'] as bool?) ?? false,
       manualLocation: (json['manualLocation'] as String?) ?? '',
       showCoordinates: (json['showCoordinates'] as bool?) ?? true,
+      showCompanyLogo: (json['showCompanyLogo'] as bool?) ?? true,
       position: WatermarkPosition.fromName(json['position'] as String?),
       backgroundOpacity:
           ((json['backgroundOpacity'] as num?) ?? 0.78).toDouble().clamp(0.4, 0.95),
@@ -120,6 +126,7 @@ class WatermarkSnapshot {
   final String locationAddress;
   final String? coordinatesText;
   final String customNote;
+  final bool showCompanyLogo;
   final WatermarkPosition position;
   final double backgroundOpacity;
 
@@ -131,6 +138,7 @@ class WatermarkSnapshot {
     required this.locationAddress,
     this.coordinatesText,
     required this.customNote,
+    this.showCompanyLogo = true,
     required this.position,
     required this.backgroundOpacity,
   });

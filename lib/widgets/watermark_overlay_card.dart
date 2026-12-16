@@ -58,16 +58,38 @@ class WatermarkOverlayCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Header: Project Name + Serial Badge
+                        // Header: Company Logo + Project Name + Serial Badge
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            if (snapshot.showCompanyLogo) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withAlpha(14),
+                                  borderRadius: BorderRadius.circular(7),
+                                  border: Border.all(
+                                    color: const Color(0xFFEACCA6).withAlpha(90),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Image.asset(
+                                  'assets/images/company_logo.png',
+                                  height: 30,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                             Expanded(
                               child: Text(
                                 snapshot.projectName.trim().isEmpty
                                     ? '工程勘驗紀錄'
                                     : snapshot.projectName.trim(),
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,

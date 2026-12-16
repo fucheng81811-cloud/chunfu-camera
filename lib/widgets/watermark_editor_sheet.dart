@@ -59,6 +59,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
   late bool _autoIncrement;
   late bool _useManualLocation;
   late bool _showCoordinates;
+  late bool _showCompanyLogo;
   late WatermarkPosition _position;
   late double _opacity;
 
@@ -75,6 +76,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
     _autoIncrement = cfg.autoIncrementSerial;
     _useManualLocation = cfg.useManualLocation;
     _showCoordinates = cfg.showCoordinates;
+    _showCompanyLogo = cfg.showCompanyLogo;
     _position = cfg.position;
     _opacity = cfg.backgroundOpacity;
   }
@@ -104,6 +106,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
       useManualLocation: _useManualLocation,
       manualLocation: _manualLocCtrl.text.trim(),
       showCoordinates: _showCoordinates,
+      showCompanyLogo: _showCompanyLogo,
       position: _position,
       backgroundOpacity: _opacity,
     );
@@ -372,8 +375,30 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      const _SectionTitle('銘牌位置與透明度'),
-                      const SizedBox(height: 10),
+                      const _SectionTitle('公司 LOGO、銘牌位置與透明度'),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        secondary: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.bgDark,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFFEACCA6).withAlpha(110),
+                            ),
+                          ),
+                          child: Image.asset(
+                            'assets/images/company_logo.png',
+                            height: 28,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        title: const Text('在工程看板上顯示公司 LOGO'),
+                        value: _showCompanyLogo,
+                        onChanged: (v) => setState(() => _showCompanyLogo = v),
+                      ),
+                      const SizedBox(height: 8),
                       SegmentedButton<WatermarkPosition>(
                         segments: WatermarkPosition.values
                             .map(
