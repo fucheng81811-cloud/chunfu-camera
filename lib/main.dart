@@ -25,7 +25,7 @@ class FieldWatermarkCameraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '工程浮水印相機',
+      title: '春福浮水印相機',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       home: CameraScreen(controller: controller),
