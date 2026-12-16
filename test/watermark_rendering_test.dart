@@ -47,7 +47,7 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('WatermarkOverlayCard hides company logo when disabled',
+  testWidgets('WatermarkOverlayCard hides company logo and serial number when disabled',
       (tester) async {
     final snapshot = WatermarkSnapshot(
       projectName: '示範工程',
@@ -57,6 +57,7 @@ void main() {
       locationAddress: '台北市信義區',
       customNote: '',
       showCompanyLogo: false,
+      showSerialNumber: false,
       position: WatermarkPosition.bottomLeft,
       backgroundOpacity: 0.78,
     );
@@ -70,6 +71,8 @@ void main() {
     );
 
     expect(find.byType(Image), findsNothing);
+    expect(find.text('CHK-20261215-002'), findsNothing);
+    expect(find.text('示範工程'), findsOneWidget);
   });
 
   testWidgets(
@@ -122,6 +125,7 @@ void main() {
       coordinatesText: '25.033964°N, 121.564468°E',
       customNote: '測試最大倍率排版不超出邊界',
       showCompanyLogo: true,
+      showSerialNumber: false,
       position: WatermarkPosition.bottomRight,
       backgroundOpacity: 0.85,
       boardScale: 1.3,

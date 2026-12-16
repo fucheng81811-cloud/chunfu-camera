@@ -123,31 +123,36 @@ class WatermarkOverlayCard extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: (8.0 * bScale).clamp(5.0, 12.0)),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: (7.0 * bScale).clamp(5.0, 10.0),
-                                    vertical: (3.0 * bScale).clamp(2.0, 5.0),
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.safetyAmber.withAlpha(46),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color:
-                                          AppTheme.safetyAmber.withAlpha(166),
-                                      width: 1,
+                                if (snapshot.showSerialNumber &&
+                                    snapshot.serialNumber.trim().isNotEmpty) ...[
+                                  SizedBox(
+                                      width: (8.0 * bScale).clamp(5.0, 12.0)),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal:
+                                          (7.0 * bScale).clamp(5.0, 10.0),
+                                      vertical: (3.0 * bScale).clamp(2.0, 5.0),
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.safetyAmber.withAlpha(46),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color:
+                                            AppTheme.safetyAmber.withAlpha(166),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      snapshot.serialNumber,
+                                      style: TextStyle(
+                                        color: AppTheme.safetyAmberLight,
+                                        fontSize: badgeSize,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.4,
+                                      ),
                                     ),
                                   ),
-                                  child: Text(
-                                    snapshot.serialNumber,
-                                    style: TextStyle(
-                                      color: AppTheme.safetyAmberLight,
-                                      fontSize: badgeSize,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.4,
-                                    ),
-                                  ),
-                                ),
+                                ],
                               ],
                             ),
                             SizedBox(height: (7.0 * bScale).clamp(4.0, 11.0)),

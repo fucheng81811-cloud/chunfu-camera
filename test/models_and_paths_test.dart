@@ -27,6 +27,7 @@ void main() {
         manualLocation: '工區 A 棟地下二樓',
         showCoordinates: false,
         showCompanyLogo: false,
+        showSerialNumber: false,
         position: WatermarkPosition.bottomRight,
         backgroundOpacity: 0.85,
         boardScale: 1.2,
@@ -44,6 +45,7 @@ void main() {
       expect(restored.manualLocation, original.manualLocation);
       expect(restored.showCoordinates, original.showCoordinates);
       expect(restored.showCompanyLogo, original.showCompanyLogo);
+      expect(restored.showSerialNumber, original.showSerialNumber);
       expect(restored.position, original.position);
       expect(restored.backgroundOpacity, original.backgroundOpacity);
       expect(restored.boardScale, original.boardScale);

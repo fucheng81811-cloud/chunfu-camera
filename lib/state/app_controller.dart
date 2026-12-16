@@ -132,6 +132,7 @@ class AppController extends ChangeNotifier {
       coordinatesText: effectiveCoordinatesText,
       customNote: _watermarkConfig.customNote,
       showCompanyLogo: _watermarkConfig.showCompanyLogo,
+      showSerialNumber: _watermarkConfig.showSerialNumber,
       position: _watermarkConfig.position,
       backgroundOpacity: _watermarkConfig.backgroundOpacity,
       boardScale: _watermarkConfig.boardScale,

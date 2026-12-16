@@ -61,6 +61,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
   late bool _useManualLocation;
   late bool _showCoordinates;
   late bool _showCompanyLogo;
+  late bool _showSerialNumber;
   late WatermarkPosition _position;
   late double _opacity;
   late double _boardScale;
@@ -80,6 +81,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
     _useManualLocation = cfg.useManualLocation;
     _showCoordinates = cfg.showCoordinates;
     _showCompanyLogo = cfg.showCompanyLogo;
+    _showSerialNumber = cfg.showSerialNumber;
     _position = cfg.position;
     _opacity = cfg.backgroundOpacity;
     _boardScale = cfg.boardScale;
@@ -112,6 +114,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
       manualLocation: _manualLocCtrl.text.trim(),
       showCoordinates: _showCoordinates,
       showCompanyLogo: _showCompanyLogo,
+      showSerialNumber: _showSerialNumber,
       position: _position,
       backgroundOpacity: _opacity,
       boardScale: _boardScale,
@@ -220,44 +223,66 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: TextField(
-                              controller: _prefixCtrl,
-                              textCapitalization: TextCapitalization.characters,
-                              decoration: const InputDecoration(
-                                labelText: '編號前綴',
-                                hintText: 'CHK',
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            flex: 2,
-                            child: TextField(
-                              controller: _counterCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: '目前流水號',
-                                hintText: '1',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      const SizedBox(height: 12),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('拍完照片後自動遞增流水號'),
+                        title: const Text('顯示照片編號與流水號'),
                         subtitle: const Text(
-                          '格式：前綴-YYYYMMDD-流水號（例如 CHK-20261215-001）',
-                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                          '關閉後工程看板將隱藏編號標籤（例如 CHK-20261216-001）',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
-                        value: _autoIncrement,
-                        onChanged: (v) => setState(() => _autoIncrement = v),
+                        value: _showSerialNumber,
+                        onChanged: (v) => setState(() => _showSerialNumber = v),
                       ),
+                      if (_showSerialNumber) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: TextField(
+                                controller: _prefixCtrl,
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                                onChanged: (_) => setState(() {}),
+                                decoration: const InputDecoration(
+                                  labelText: '編號前綴',
+                                  hintText: 'CHK',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              flex: 2,
+                              child: TextField(
+                                controller: _counterCtrl,
+                                keyboardType: TextInputType.number,
+                                onChanged: (_) => setState(() {}),
+                                decoration: const InputDecoration(
+                                  labelText: '目前流水號',
+                                  hintText: '1',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('拍完照片後自動遞增流水號'),
+                          subtitle: const Text(
+                            '格式：前綴-YYYYMMDD-流水號（例如 CHK-20261215-001）',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                          value: _autoIncrement,
+                          onChanged: (v) => setState(() => _autoIncrement = v),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       const _SectionTitle('自訂備註欄位'),
                       const SizedBox(height: 10),
@@ -458,6 +483,7 @@ class _WatermarkEditorSheetState extends State<WatermarkEditorSheet> {
                                     : null,
                                 customNote: _noteCtrl.text.trim(),
                                 showCompanyLogo: _showCompanyLogo,
+                                showSerialNumber: _showSerialNumber,
                                 position: _position,
                                 backgroundOpacity: _opacity,
                                 boardScale: _boardScale,

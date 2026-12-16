@@ -297,6 +297,7 @@ class _CameraScreenState extends State<CameraScreen>
           coordinatesText: widget.controller.effectiveCoordinatesText,
           customNote: cfg.customNote,
           showCompanyLogo: cfg.showCompanyLogo,
+          showSerialNumber: cfg.showSerialNumber,
           position: cfg.position,
           backgroundOpacity: cfg.backgroundOpacity,
           boardScale: cfg.boardScale,

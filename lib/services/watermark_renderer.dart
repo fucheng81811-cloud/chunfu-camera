@@ -134,25 +134,31 @@ class WatermarkRenderer {
     final valueFontSize = (23.0 * fUnit).clamp(12.0, 54.0);
     final rowGap = (10.0 * bUnit).clamp(5.0, 22.0);
 
-    // Prepare badge painter (Serial Number)
-    final badgePainter = TextPainter(
-      text: TextSpan(
-        text: snapshot.serialNumber,
-        style: TextStyle(
-          color: const Color(0xFFFCD34D),
-          fontSize: badgeFontSize,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout(maxWidth: contentWidth * 0.52);
-
+    // Prepare optional badge painter (Serial Number)
+    final showBadge =
+        snapshot.showSerialNumber && snapshot.serialNumber.trim().isNotEmpty;
     final badgePadH = (12.0 * bUnit).clamp(6.0, 26.0);
     final badgePadV = (5.0 * bUnit).clamp(3.0, 12.0);
-    final badgeTotalW = badgePainter.width + badgePadH * 2;
-    final badgeTotalH = badgePainter.height + badgePadV * 2;
+    TextPainter? badgePainter;
+    var badgeTotalW = 0.0;
+    var badgeTotalH = 0.0;
+    if (showBadge) {
+      badgePainter = TextPainter(
+        text: TextSpan(
+          text: snapshot.serialNumber,
+          style: TextStyle(
+            color: const Color(0xFFFCD34D),
+            fontSize: badgeFontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(maxWidth: contentWidth * 0.52);
+      badgeTotalW = badgePainter.width + badgePadH * 2;
+      badgeTotalH = badgePainter.height + badgePadV * 2;
+    }
 
     // Optional company logo box on the left of header
     final hasLogo = logoImage != null;
@@ -168,8 +174,9 @@ class WatermarkRenderer {
     final logoOccupiedW = hasLogo ? logoBoxW + logoGap : 0.0;
 
     // Prepare title painter (Project Name)
+    final badgeOccupiedW = showBadge ? badgeTotalW + (14.0 * bUnit) : 0.0;
     final titleMaxWidth = math.max(
-      contentWidth - logoOccupiedW - badgeTotalW - (14.0 * bUnit),
+      contentWidth - logoOccupiedW - badgeOccupiedW,
       contentWidth * 0.30,
     );
     final titlePainter = TextPainter(
@@ -362,28 +369,30 @@ class WatermarkRenderer {
       ),
     );
 
-    // Paint serial number pill badge on top right
-    final badgeLeft = left + cardWidth - padH - badgeTotalW;
-    final badgeTop = cursorY + (headerHeight - badgeTotalH) / 2;
-    final badgeRRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(badgeLeft, badgeTop, badgeTotalW, badgeTotalH),
-      Radius.circular(8.0 * unit),
-    );
-    canvas.drawRRect(
-      badgeRRect,
-      Paint()..color = const Color(0xFFF59E0B).withAlpha(46),
-    );
-    canvas.drawRRect(
-      badgeRRect,
-      Paint()
-        ..color = const Color(0xFFF59E0B).withAlpha(166)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = (1.4 * unit).clamp(1.0, 2.5),
-    );
-    badgePainter.paint(
-      canvas,
-      Offset(badgeLeft + badgePadH, badgeTop + badgePadV),
-    );
+    // Paint optional serial number pill badge on top right
+    if (showBadge && badgePainter != null) {
+      final badgeLeft = left + cardWidth - padH - badgeTotalW;
+      final badgeTop = cursorY + (headerHeight - badgeTotalH) / 2;
+      final badgeRRect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(badgeLeft, badgeTop, badgeTotalW, badgeTotalH),
+        Radius.circular(8.0 * unit),
+      );
+      canvas.drawRRect(
+        badgeRRect,
+        Paint()..color = const Color(0xFFF59E0B).withAlpha(46),
+      );
+      canvas.drawRRect(
+        badgeRRect,
+        Paint()
+          ..color = const Color(0xFFF59E0B).withAlpha(166)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (1.4 * unit).clamp(1.0, 2.5),
+      );
+      badgePainter.paint(
+        canvas,
+        Offset(badgeLeft + badgePadH, badgeTop + badgePadV),
+      );
+    }
 
     cursorY += headerHeight + dividerSpace / 2;
 

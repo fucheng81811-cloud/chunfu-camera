@@ -28,6 +28,7 @@ class WatermarkConfig {
   final String manualLocation;
   final bool showCoordinates;
   final bool showCompanyLogo;
+  final bool showSerialNumber;
   final WatermarkPosition position;
   final double backgroundOpacity;
   final double boardScale;
@@ -44,6 +45,7 @@ class WatermarkConfig {
     this.manualLocation = '',
     this.showCoordinates = true,
     this.showCompanyLogo = true,
+    this.showSerialNumber = true,
     this.position = WatermarkPosition.bottomLeft,
     this.backgroundOpacity = 0.78,
     this.boardScale = 1.0,
@@ -68,6 +70,7 @@ class WatermarkConfig {
     String? manualLocation,
     bool? showCoordinates,
     bool? showCompanyLogo,
+    bool? showSerialNumber,
     WatermarkPosition? position,
     double? backgroundOpacity,
     double? boardScale,
@@ -84,6 +87,7 @@ class WatermarkConfig {
       manualLocation: manualLocation ?? this.manualLocation,
       showCoordinates: showCoordinates ?? this.showCoordinates,
       showCompanyLogo: showCompanyLogo ?? this.showCompanyLogo,
+      showSerialNumber: showSerialNumber ?? this.showSerialNumber,
       position: position ?? this.position,
       backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
       boardScale: boardScale ?? this.boardScale,
@@ -102,6 +106,7 @@ class WatermarkConfig {
         'manualLocation': manualLocation,
         'showCoordinates': showCoordinates,
         'showCompanyLogo': showCompanyLogo,
+        'showSerialNumber': showSerialNumber,
         'position': position.name,
         'backgroundOpacity': backgroundOpacity,
         'boardScale': boardScale,
@@ -120,6 +125,7 @@ class WatermarkConfig {
       manualLocation: (json['manualLocation'] as String?) ?? '',
       showCoordinates: (json['showCoordinates'] as bool?) ?? true,
       showCompanyLogo: (json['showCompanyLogo'] as bool?) ?? true,
+      showSerialNumber: (json['showSerialNumber'] as bool?) ?? true,
       position: WatermarkPosition.fromName(json['position'] as String?),
       backgroundOpacity:
           ((json['backgroundOpacity'] as num?) ?? 0.78).toDouble().clamp(0.4, 0.95),
@@ -141,6 +147,7 @@ class WatermarkSnapshot {
   final String? coordinatesText;
   final String customNote;
   final bool showCompanyLogo;
+  final bool showSerialNumber;
   final WatermarkPosition position;
   final double backgroundOpacity;
   final double boardScale;
@@ -155,6 +162,7 @@ class WatermarkSnapshot {
     this.coordinatesText,
     required this.customNote,
     this.showCompanyLogo = true,
+    this.showSerialNumber = true,
     required this.position,
     required this.backgroundOpacity,
     this.boardScale = 1.0,
